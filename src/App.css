@@ -1,0 +1,110 @@
+/* 1. Globals, Resets, and CSS Variables */
+:root {
+  /* Color Palette */
+  --primary-color: #4f46e5;
+  --primary-color-dark: #4338ca;
+  --text-color: #333;
+  --light-gray: #e5e7eb;
+  --border-color: #d1d5db;
+  --error-color: #ef4444;
+  --white: #fff;
+  --background-color: #f9fafb;
+
+  /* Sizing & Spacing */
+  --spacing-unit: 1rem;
+  --border-radius: 0.375rem; /* 6px */
+}
+
+/* A modern CSS reset */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  background-color: var(--background-color);
+  color: var(--text-color);
+  line-height: 1.5;
+}
+
+/* 2. Container & Form Layout */
+.container {
+  max-width: 600px;
+  margin: calc(var(--spacing-unit) * 4) auto;
+  padding: calc(var(--spacing-unit) * 2);
+  background-color: var(--white);
+  border: 1px solid var(--light-gray);
+  border-radius: calc(var(--border-radius) * 2);
+  box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+}
+
+.form-group {
+  margin-bottom: calc(var(--spacing-unit) * 1.5);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.form-label {
+  font-weight: 500;
+  display: block; /* Ensures it takes its own line */
+}
+
+/* 3. Form Input Styles */
+.form-input {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius);
+  background-color: var(--white);
+  transition: border-color 150ms ease-in-out, box-shadow 150ms ease-in-out;
+}
+
+/* 4. Button Styles */
+.btn {
+  display: inline-block;
+  width: 100%; /* Make button full-width for forms */
+  padding: 0.875rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--white);
+  background-color: var(--primary-color);
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  transition: background-color 150ms ease-in-out, transform 150ms ease-in-out;
+}
+
+/* 5. States (Hover, Focus, Error, Disabled) */
+.btn:hover {
+  background-color: var(--primary-color-dark);
+  transform: translateY(-2px);
+}
+
+.form-input:focus-visible, .btn:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 2px;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.3);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: translateY(0);
+}
+
+/* Example error state class */
+.form-input.is-error {
+  border-color: var(--error-color);
+}
+
+.error-message {
+  color: var(--error-color);
+  font-size: 0.875rem;
+}
