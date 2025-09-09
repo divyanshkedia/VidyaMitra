@@ -11,6 +11,7 @@
   --error-color: #ef4444;
   --border-radius: 0.5rem;
   --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+  --shadow-hover: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
 }
 
 /* 2. Dashboard Layout */
@@ -30,7 +31,7 @@
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
   gap: 2rem;
 }
 
@@ -39,6 +40,11 @@
   border-radius: var(--border-radius);
   box-shadow: var(--shadow);
   padding: 2rem;
+  transition: box-shadow 0.2s ease;
+}
+
+.dashboard-section:hover {
+  box-shadow: var(--shadow-hover);
 }
 
 .section-title {
@@ -46,7 +52,7 @@
   font-weight: 600;
   margin-bottom: 1.5rem;
   color: var(--text-color-dark);
-  border-bottom: 1px solid var(--border-color);
+  border-bottom: 2px solid var(--border-color);
   padding-bottom: 0.75rem;
 }
 
@@ -54,11 +60,22 @@
   grid-column: 1 / -1;
 }
 
-/* 3. Form Styles */
+/* 3. Form Styles - IMPROVED */
 .form-layout {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.5rem;
+}
+
+.form-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-color-dark);
+  margin: 0 0 1rem 0;
+  text-align: center;
+  padding: 0.75rem;
+  background: var(--background-light);
+  border-radius: var(--border-radius);
 }
 
 .form-group {
@@ -70,36 +87,92 @@
 .form-group-inline {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 
 .form-group label {
-  font-weight: 500;
+  font-weight: 600;
   color: var(--text-color-dark);
+  font-size: 0.95rem;
+  margin-bottom: 0.25rem;
 }
 
+/* FIXED: Consistent input styling */
 .form-layout input[type="text"],
 .form-layout input[type="number"],
+.form-layout input[type="file"],
 .form-layout select {
   width: 100%;
-  padding: 0.75rem 1rem;
+  padding: 0.875rem 1rem;
   font-size: 1rem;
-  border: 1px solid var(--border-color);
+  border: 2px solid var(--border-color);
   border-radius: var(--border-radius);
-  background-color: var(--background-light);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  background-color: var(--background-white);
+  color: var(--text-color-dark);
+  transition: all 0.2s ease;
+  box-sizing: border-box;
 }
 
-.form-layout input:focus-visible,
-.form-layout select:focus-visible {
+.form-layout input:focus,
+.form-layout select:focus {
   outline: none;
   border-color: var(--primary-color);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  background-color: var(--background-white);
 }
 
-/* 4. Button & Messages */
+/* FIXED: Select dropdown visibility */
+.form-layout select {
+  cursor: pointer;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e");
+  background-repeat: no-repeat;
+  background-position: right 1rem center;
+  background-size: 1rem;
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+}
+
+.form-layout select option {
+  background-color: var(--background-white);
+  color: var(--text-color-dark);
+  padding: 0.5rem;
+}
+
+/* Disabled state */
+.form-layout input:disabled,
+.form-layout select:disabled {
+  background-color: var(--background-light);
+  color: var(--text-color-light);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+/* File input special styling */
+.form-layout input[type="file"] {
+  padding: 0.5rem;
+  background-color: var(--background-light);
+  cursor: pointer;
+}
+
+.form-layout input[type="file"]::-webkit-file-upload-button {
+  background-color: var(--primary-color);
+  color: white;
+  border: none;
+  padding: 0.5rem 1rem;
+  border-radius: calc(var(--border-radius) - 2px);
+  cursor: pointer;
+  margin-right: 1rem;
+  font-weight: 500;
+}
+
+.form-layout input[type="file"]::-webkit-file-upload-button:hover {
+  background-color: var(--primary-color-dark);
+}
+
+/* 4. Button & Messages - IMPROVED */
 .btn {
-  padding: 0.875rem 1.5rem;
+  padding: 1rem 1.5rem;
   font-size: 1rem;
   font-weight: 600;
   color: var(--background-white);
@@ -107,129 +180,192 @@
   border: none;
   border-radius: var(--border-radius);
   cursor: pointer;
-  transition: background-color 150ms ease;
+  transition: all 0.2s ease;
+  text-align: center;
+  min-height: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn:hover:not(:disabled) {
   background-color: var(--primary-color-dark);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 .btn:disabled {
-  opacity: 0.7;
+  opacity: 0.6;
   cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
 }
 
 .form-message {
-  padding: 0.75rem 1rem;
+  padding: 1rem 1.25rem;
   border-radius: var(--border-radius);
-  margin-top: 0.5rem;
+  margin-top: 1rem;
   text-align: center;
+  font-weight: 500;
+  border: 1px solid transparent;
 }
 
 .form-message.success {
   background-color: #d1fae5;
   color: #065f46;
+  border-color: var(--success-color);
 }
 
 .form-message.error {
   background-color: #fee2e2;
   color: #991b1b;
+  border-color: var(--error-color);
 }
 
 .error-message {
-  padding: 1rem;
+  padding: 1.25rem;
   border-radius: var(--border-radius);
   background-color: #fee2e2;
   color: #991b1b;
   border: 1px solid var(--error-color);
   text-align: center;
+  font-weight: 500;
 }
 
 /* 5. Quiz Grid & Loader */
 .quiz-grid {
   display: grid;
-  grid-template-columns: 1fr; /* Each quiz takes full width of the container */
+  grid-template-columns: 1fr;
   gap: 2rem;
 }
 
 .loader {
   text-align: center;
-  padding: 2rem;
+  padding: 3rem;
   font-size: 1.1rem;
   color: var(--text-color-light);
+  background-color: var(--background-light);
+  border-radius: var(--border-radius);
 }
 
-/* 6. Quiz Card & Question Styles (NEW SECTION) */
+/* 6. Quiz Card & Question Styles - IMPROVED INDENTATION */
 .quiz-with-questions {
   background-color: var(--background-white);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius);
   box-shadow: var(--shadow);
   overflow: hidden;
-  transition: box-shadow 200ms ease-in-out;
+  transition: box-shadow 0.2s ease;
 }
 
 .quiz-with-questions:hover {
-  box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  box-shadow: var(--shadow-hover);
 }
 
-/* Assuming QuizCard component renders into a div with this content */
+/* FIXED: Better quiz card content layout */
 .QuizCard {
-  padding: 1.5rem;
+  padding: 2rem;
+  background-color: var(--background-white);
+}
+
+.quiz-info {
+  display: grid;
+  gap: 1rem;
+  padding: 0.5rem 0;
+}
+
+.quiz-info-item {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  background-color: var(--background-light);
+  border-radius: calc(var(--border-radius) - 2px);
+  border-left: 4px solid var(--primary-color);
+}
+
+.quiz-info-label {
+  font-weight: 600;
+  color: var(--text-color-dark);
+  min-width: 100px;
+  margin-right: 1rem;
+}
+
+.quiz-info-value {
+  color: var(--text-color-light);
+  font-family: monospace;
+  font-size: 0.95rem;
+  word-break: break-all;
 }
 
 .quiz-questions {
   background-color: var(--background-light);
   border-top: 1px solid var(--border-color);
-  padding: 1.5rem;
+  padding: 2rem;
 }
 
 .quiz-questions h4 {
-  margin-top: 0;
-  margin-bottom: 1rem;
+  margin: 0 0 1.5rem 0;
   font-weight: 600;
-  color: var(--text-color-light);
+  color: var(--text-color-dark);
+  font-size: 1.1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .questions-list {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: 2rem;
 }
 
 .question-item {
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--border-color);
+  background-color: var(--background-white);
+  padding: 1.5rem;
+  border-radius: var(--border-radius);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
-.question-item:last-child {
-  padding-bottom: 0;
-  border-bottom: none;
+
+.question-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
 }
 
 .question-number {
   font-weight: 700;
   color: var(--primary-color);
-  margin-right: 0.5rem;
+  font-size: 1.1rem;
+  min-width: 2rem;
 }
 
 .question-text {
   font-weight: 500;
   color: var(--text-color-dark);
+  line-height: 1.5;
+  flex: 1;
 }
 
 .question-options {
   margin-top: 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 
 .option {
-  padding: 0.75rem 1rem;
+  padding: 0.875rem 1rem;
   border-radius: calc(var(--border-radius) - 2px);
-  background-color: var(--background-white);
+  background-color: var(--background-light);
   border: 1px solid var(--border-color);
   color: var(--text-color-dark);
+  font-size: 0.95rem;
+  transition: all 0.2s ease;
 }
 
 .option.correct {
@@ -237,4 +373,103 @@
   background-color: #d1fae5;
   border-color: var(--success-color);
   font-weight: 600;
+  box-shadow: 0 2px 4px rgba(16, 185, 129, 0.1);
+}
+
+/* 7. Resource Upload Specific Styles */
+.resource-upload-form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* 8. File Info Styles */
+.file-info {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background-color: var(--background-light);
+  border-radius: calc(var(--border-radius) - 2px);
+  color: var(--text-color-light);
+  font-size: 0.9rem;
+  border: 1px solid var(--border-color);
+}
+
+.file-info strong {
+  color: var(--text-color-dark);
+}
+
+/* 9. Number Input Specific Fixes */
+.form-layout input[type="number"] {
+  -moz-appearance: textfield; /* Firefox */
+}
+
+.form-layout input[type="number"]::-webkit-outer-spin-button,
+.form-layout input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* 10. Enhanced Quiz Section */
+.quiz-with-questions {
+  margin-bottom: 1rem;
+}
+
+.quiz-with-questions:last-child {
+  margin-bottom: 0;
+}
+
+/* 11. Loading and Empty States */
+.loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 200px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 2rem;
+  color: var(--text-color-light);
+  background-color: var(--background-light);
+  border-radius: var(--border-radius);
+  border: 2px dashed var(--border-color);
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.6;
+}
+
+/* 12. Responsive Design */
+@media (max-width: 768px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .form-group-inline {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .teacher-dashboard {
+    padding: 0.5rem;
+    margin: 1rem auto;
+  }
+  
+  .dashboard-section {
+    padding: 1.5rem;
+  }
+  
+  .quiz-info-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .quiz-info-label {
+    min-width: auto;
+    margin-right: 0;
+  }
 }
