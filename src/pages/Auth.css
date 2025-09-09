@@ -1,157 +1,77 @@
-/* --- Global Styles & Variables --- */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+/* =============================================
+   GLASSMORPHIC AUTH UI (More Transparent)
+   ============================================= */
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap');
 
 :root {
-  --prussian-blue: #273043;
-  --cool-gray: #9197AE;
-  --mint-cream: #EFF6EE;
-  --light-text: #FDFDFD;
-  --error-red: #e57373;
+  --background-dark: #111827;
+  --glass-bg: rgba(31, 41, 55, 0.25); /* <-- REDUCED FROM 0.4 for more transparency */
+  --glass-border: rgba(255, 255, 255, 0.12); /* Adjusted for the new transparency */
+  --text-primary: #F9FAFB;
+  --text-secondary: #D1D5DB;
+  --accent-color: #818CF8;
 }
 
-body {
-  margin: 0;
-  font-family: 'Poppins', sans-serif;
-  background-color: var(--mint-cream);
-  color: var(--prussian-blue);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-}
-
-/* --- Authentication Page Wrapper --- */
+/* This wrapper MUST exist on your Login/Register pages for centering */
 .auth-page {
   display: flex;
   justify-content: center;
   align-items: center;
-  width: 100%;
+  width: 100vw;
+  height: 100vh;
   padding: 20px;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--background-dark);
 }
 
-/* --- Main Form Container Card --- */
+/* The glassmorphic form card */
 .auth-container {
-  background-color: var(--prussian-blue);
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
   padding: 40px 50px;
-  border-radius: 20px; /* The main curve */
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+  border-radius: 24px;
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
   text-align: center;
-  color: var(--light-text);
-  transform: scale(1);
-  transition: transform 0.3s ease-in-out;
-}
-
-.auth-container:hover {
-    transform: scale(1.02); /* Adds a subtle "live" feel */
-}
-
-.auth-title {
-  font-size: 2.2rem;
-  font-weight: 600;
-  margin-bottom: 10px;
-  color: var(--mint-cream);
-}
-
-.auth-subtitle {
-  font-size: 1rem;
-  color: var(--cool-gray);
-  margin-bottom: 30px;
+  z-index: 1; /* Ensures the form is on top of the background */
 }
 
 /* --- Form Elements --- */
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: 20px; /* Space between form elements */
-}
-
-.input-group {
-  width: 100%;
-}
+.auth-title { font-size: 2.2rem; font-weight: 600; margin-bottom: 10px; color: var(--text-primary); }
+.auth-subtitle { font-size: 1rem; font-weight: 300; color: var(--text-secondary); margin-bottom: 40px; }
+.auth-form { display: flex; flex-direction: column; gap: 25px; }
 
 .input-field, .select-field {
-  width: 100%;
-  padding: 15px;
-  border: 1px solid var(--cool-gray);
-  background-color: transparent;
-  border-radius: 12px; /* Softer curves for inputs */
-  font-size: 1rem;
-  color: var(--light-text);
-  box-sizing: border-box; /* Important for padding and width */
-  transition: border-color 0.3s, box-shadow 0.3s;
+  width: 100%; padding: 16px; background: transparent; border: 1px solid var(--glass-border);
+  border-radius: 12px; font-size: 1rem; color: var(--text-primary); box-sizing: border-box; transition: all 0.3s ease;
 }
+.input-field::placeholder { color: var(--text-secondary); opacity: 0.8; }
+.input-field:focus, .select-field:focus { outline: none; border-color: var(--accent-color); box-shadow: 0 0 15px rgba(129, 140, 248, 0.3); }
 
-.input-field::placeholder {
-  color: var(--cool-gray);
-  opacity: 0.8;
-}
-
-.input-field:focus, .select-field:focus {
-  outline: none;
-  border-color: var(--mint-cream);
-  box-shadow: 0 0 10px rgba(239, 246, 238, 0.2); /* Adds a nice glow */
-}
-
-/* --- Select Field Specifics --- */
 .select-field {
   appearance: none;
-  -webkit-appearance: none;
-  -moz-appearance: none;
-  background-image: url('data:image/svg+xml;utf8,<svg fill="%239197AE" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
-  background-repeat: no-repeat;
-  background-position-x: 97%;
-  background-position-y: 50%;
-  padding-right: 40px; /* Space for the dropdown arrow */
+  background-image: url('data:image/svg+xml;utf8,<svg fill="%23D1D5DB" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/><path d="M0 0h24v24H0z" fill="none"/></svg>');
+  background-repeat: no-repeat; background-position: right 16px center;
 }
+.select-field option { background-color: #1F2937; }
 
-.select-field option {
-    background-color: var(--prussian-blue);
-    color: var(--light-text);
-}
-
-
-/* --- Button --- */
 .submit-button {
-  padding: 15px;
-  border: none;
-  border-radius: 12px;
-  background-color: var(--cool-gray);
-  color: var(--prussian-blue);
-  font-size: 1.1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.3s, transform 0.2s;
-  margin-top: 10px;
+  padding: 16px; border: none; border-radius: 12px; background-color: var(--accent-color);
+  color: var(--text-primary); font-size: 1.1rem; font-weight: 500; cursor: pointer;
+  transition: all 0.3s ease; margin-top: 10px;
 }
+.submit-button:hover:not(:disabled) { background-color: #6366F1; box-shadow: 0 0 20px rgba(129, 140, 248, 0.5); transform: translateY(-2px); }
+.submit-button:disabled { opacity: 0.5; cursor: not-allowed; }
 
-.submit-button:hover {
-  background-color: #a9b4c9; /* A lighter shade of cool gray */
-  transform: translateY(-3px); /* Button lifts on hover */
-}
+.error-message, .success-message { font-size: 0.9rem; margin-top: 20px; padding: 12px; border-radius: 8px; }
+.error-message { background-color: rgba(239, 68, 68, 0.2); color: #FCA5A5; }
+.success-message { background-color: rgba(16, 185, 129, 0.2); color: #A7F3D0; }
 
-/* --- Error & Helper Text --- */
-.error-message {
-  color: var(--error-red);
-  font-size: 0.9rem;
-  margin-top: 15px;
-  min-height: 1.2em; /* Prevents layout shift when error appears */
-}
-
-.toggle-auth-link {
-    margin-top: 25px;
-    font-size: 0.9rem;
-    color: var(--cool-gray);
-}
-
-.toggle-auth-link a {
-    color: var(--mint-cream);
-    font-weight: 500;
-    text-decoration: none;
-    transition: text-decoration 0.3s;
-}
-
-.toggle-auth-link a:hover {
-    text-decoration: underline;
-}
+.toggle-auth-link { margin-top: 30px; font-size: 0.9rem; color: var(--text-secondary); }
+.toggle-auth-link a { color: var(--accent-color); font-weight: 500; text-decoration: none; }
+.toggle-auth-link a:hover { text-decoration: underline; }
