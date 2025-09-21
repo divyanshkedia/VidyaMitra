@@ -52,6 +52,20 @@ const TeacherDashboard = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
+  // Logout functionality
+  const handleLogout = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        console.error('Error during logout:', error);
+      }
+      // Redirect will happen automatically due to auth state change
+      window.location.href = '/login';
+    } catch (err) {
+      console.error('Logout error:', err);
+    }
+  };
+
   // Data Fetching Logic
   const fetchQuizzes = useCallback(async () => {
     setLoading(true);
@@ -139,7 +153,13 @@ const TeacherDashboard = () => {
   // Main Component JSX
   return (
     <div className="teacher-dashboard">
-      <h1 className="dashboard-title">Teacher Dashboard</h1>
+      <div className="dashboard-header-with-logout">
+        <h1 className="dashboard-title">Teacher Dashboard</h1>
+        <button className="logout-btn" onClick={handleLogout}>
+          Logout
+        </button>
+      </div>
+      
       <div className="dashboard-grid">
         <section className="dashboard-section form-card">
           <h2 className="section-title">Create New Quiz</h2>

@@ -1,13 +1,13 @@
 import React, { useState } from "react";
-import { supabase } from "@/supabaseClient"; 
-import { useNavigate, Link } from "react-router-dom";
+import { supabase } from "@/supabaseClient";
+import { Link } from "react-router-dom";
 import "./Auth.css";
 import PixelBlast from "@/components/PixelBlast";
 
 const Register = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [role, setRole] = useState("student");
+  const [role, setRole] = useState("student"); // Default role is 'student'
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState("");
@@ -17,32 +17,42 @@ const Register = () => {
     setLoading(true);
     setError("");
     setMessage("");
-    const { data: { user }, error } = await supabase.auth.signUp({ email, password });
-    if (error) {
-      setError(error.message);
+
+    // Step 1: Sign up the user. This fires the backend trigger which creates their profile.
+    const { data: { user }, error: signUpError } = await supabase.auth.signUp({ email, password });
+
+    if (signUpError) {
+      setError(signUpError.message);
       setLoading(false);
       return;
     }
+
     if (!user) {
-        setError("Registration failed. Please try again.");
-        setLoading(false);
-        return;
-    }
-    const { error: insertError } = await supabase.from("profiles").insert([{ id: user.id, role }]);
-    if (insertError) {
-      setError(insertError.message);
+      setError("Registration failed. Please try again.");
       setLoading(false);
       return;
     }
+
+    // Step 2: UPDATE the new profile with the selected role.
+    // We don't insert, we only update the row the trigger already made.
+    const { error: updateError } = await supabase
+      .from("profiles")
+      .update({ role: role })
+      .eq('id', user.id);
+
+    if (updateError) {
+      // Show an error but let the user know registration still worked.
+      setError(`Registration successful, but could not set role: ${updateError.message}`);
+      setLoading(false);
+      return;
+    }
+
     setMessage("Registration successful! Please check your email to verify your account.");
     setLoading(false);
   };
 
   return (
     <div className="auth-page">
-      {/* THE FIX IS HERE: We are now passing the correct props to PixelBlast 
-        to achieve the vibrant, dense, and interactive effect.
-      */}
       <PixelBlast
         variant="circle"
         color="#7c3aed"

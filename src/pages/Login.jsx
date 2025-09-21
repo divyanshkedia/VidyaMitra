@@ -1,8 +1,8 @@
 import React, { useState } from "react";
-import { supabase } from "@/supabaseClient"; 
+import { supabase } from "@/supabaseClient";
 import { useNavigate, Link } from "react-router-dom";
 import "./Auth.css";
-import PixelBlast from "@/components/PixelBlast"; 
+import PixelBlast from "@/components/PixelBlast";
 
 const Login = () => {
   const [email, setEmail] = useState("");
@@ -15,24 +15,48 @@ const Login = () => {
     e.preventDefault();
     setLoading(true);
     setError("");
+
+    // Step 1: Sign in the user
     const { data: { user }, error } = await supabase.auth.signInWithPassword({ email, password });
+
     if (error) {
       setError(error.message);
       setLoading(false);
       return;
     }
-    const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).single();
-    if (profile?.role === "admin") navigate("/admin");
-    else if (profile?.role === "teacher") navigate("/teacher");
-    else navigate("/student");
+    
+    if (!user) {
+      setError("Login failed. Please check your credentials.");
+      setLoading(false);
+      return;
+    }
+
+    // Step 2: Get the user's role from their profile
+    const { data: profile, error: profileError } = await supabase
+        .from("profiles")
+        .select("role")
+        .eq("id", user.id)
+        .single(); // .single() is important to get one object, not an array
+
+    if (profileError) {
+        setError("Could not retrieve user profile. Please contact support.");
+        setLoading(false);
+        return;
+    }
+
+    // Step 3: Redirect based on the role
+    if (profile?.role === "teacher") {
+        navigate("/teacher");
+    } else {
+        // All other users (including default 'student' role) go to the student page
+        navigate("/student");
+    }
+
     setLoading(false);
   };
 
   return (
     <div className="auth-page">
-      {/* THE FIX IS HERE: We are now passing the correct props to PixelBlast 
-        to achieve the vibrant, dense, and interactive effect.
-      */}
       <PixelBlast
         variant="circle"
         color="#7c3aed"
