@@ -1,23 +1,49 @@
 import React from "react";
-import "../pages/Teacher/Teacher.css";
+// We don't need the Teacher.css import if this is a generic component
+// import "../pages/Teacher/Teacher.css";
 
-const QuizCard = ({ quiz }) => {
+// A more generic style for the card
+const cardStyle = {
+  border: "1px solid #e2e8f0",
+  borderRadius: "0.5rem",
+  padding: "1.5rem",
+  boxShadow: "0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1)",
+  backgroundColor: "#fff",
+};
+
+const QuizCard = ({ quiz, questionCount, showTakeQuizButton = false }) => {
   return (
-    <div className="quiz-card border rounded p-4 shadow-sm">
-      <h3 className="quiz-title font-semibold text-lg mb-2">{quiz.title}</h3>
-      <p className="quiz-subject mb-1">
-        <strong>Subject ID:</strong> {quiz.subject_id}
+    <div className="quiz-card" style={cardStyle}>
+      <h3
+        className="quiz-title"
+        style={{ fontWeight: 600, fontSize: "1.25rem", marginBottom: "0.5rem" }}
+      >
+        {quiz.title}
+      </h3>
+      <p className="quiz-subject" style={{ marginBottom: "0.25rem" }}>
+        <strong>Subject:</strong> {quiz.subjects?.name || quiz.subject_id}
       </p>
-      <p className="quiz-difficulty mb-2">
-        <strong>Difficulty:</strong> {quiz.prompt?.difficulty || "N/A"}
+      <p className="quiz-difficulty" style={{ marginBottom: "0.5rem" }}>
+        <strong>Difficulty:</strong> {quiz.difficulty || "N/A"}
       </p>
-      <p className="quiz-questions-count mb-2">
-        <strong>Questions:</strong>{" "}
-        {quiz.questions ? quiz.questions.length : 0}
+      <p className="quiz-questions-count" style={{ marginBottom: "0.5rem" }}>
+        <strong>Questions:</strong> {questionCount}
       </p>
-      <p className="quiz-created-by text-sm text-gray-600">
-        <strong>Created By:</strong> {quiz.created_by}
-      </p>
+
+      {showTakeQuizButton && (
+        <a
+          href={`/quiz/take/${quiz.id}`}
+          className="btn"
+          style={{
+            textDecoration: "none",
+            display: "inline-block",
+            width: "auto",
+            marginTop: "1rem",
+          }}
+        >
+          Take Quiz
+        </a>
+      )}
     </div>
   );
 };

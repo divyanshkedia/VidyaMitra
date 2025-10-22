@@ -1,78 +1,142 @@
-import React, { useState } from "react";
-import { supabase } from "../../supabaseClient"; // Make sure this path is correct
-import "./Teacher.css"; // Make sure this path is correct
+import React, { useState, useEffect } from "react";
+import { supabase } from "../../supabaseClient";
+import "./Teacher.css";
 
-// This component now correctly reads the environment variable you will set
-// in your .env.local file.
 const createQuizUrl = import.meta.env.VITE_SUPABASE_CREATE_QUIZ_URL;
 
 const TeacherQuizCreation = ({ refreshQuizzes }) => {
-  const [subjectId, setSubjectId] = useState("");
-  const [difficulty, setDifficulty] = useState("medium");
-  const [numQuestions, setNumQuestions] = useState(5);
-  
+  const [subjects, setSubjects] = useState([]);
+  const [topics, setTopics] = useState([]);
+  const [selectedSubject, setSelectedSubject] = useState("");
+  const [quizTitle, setQuizTitle] = useState("");
+  const [topicQuestions, setTopicQuestions] = useState({}); // { topic_id: numQuestions }
+  const [newTopicName, setNewTopicName] = useState("");
+
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState({ type: "", content: "" });
 
-  const resetForm = () => {
-    setSubjectId("");
-    setDifficulty("medium");
-    setNumQuestions(5);
+  // Fetch subjects on load
+  useEffect(() => {
+    const fetchSubjects = async () => {
+      const { data, error } = await supabase
+        .from("subjects")
+        .select("id, name");
+      if (data) setSubjects(data);
+    };
+    fetchSubjects();
+  }, []);
+
+  // Fetch topics when subject changes
+  useEffect(() => {
+    if (!selectedSubject) {
+      setTopics([]);
+      setTopicQuestions({});
+      return;
+    }
+    const fetchTopics = async () => {
+      const { data, error } = await supabase
+        .from("topics")
+        .select("id, name")
+        .eq("subject_id", selectedSubject);
+      if (data) {
+        setTopics(data);
+        // Initialize topicQuestions state
+        setTopicQuestions(
+          data.reduce((acc, topic) => ({ ...acc, [topic.id]: 0 }), {})
+        );
+      }
+    };
+    fetchTopics();
+  }, [selectedSubject]);
+
+  const handleAddNewTopic = async () => {
+    if (!newTopicName.trim() || !selectedSubject) return;
+
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    const { data: newTopic, error } = await supabase
+      .from("topics")
+      .insert({
+        name: newTopicName,
+        subject_id: selectedSubject,
+        created_by: user.id,
+      })
+      .select()
+      .single();
+
+    if (error) {
+      setMessage({ type: "error", content: error.message });
+    } else {
+      setTopics([...topics, newTopic]);
+      setTopicQuestions({ ...topicQuestions, [newTopic.id]: 0 });
+      setNewTopicName("");
+      setMessage({ type: "success", content: "Topic added!" });
+    }
+  };
+
+  const handleTopicQuestionChange = (topicId, num) => {
+    setTopicQuestions({
+      ...topicQuestions,
+      [topicId]: Number(num) < 0 ? 0 : Number(num),
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
-    // This check will now pass once you configure your .env.local file
-    if (!createQuizUrl) {
-      setMessage({ type: "error", content: "Quiz creation function is not configured. Please contact support." });
-      console.error("VITE_SUPABASE_CREATE_QUIZ_URL is not set in your environment variables.");
-      return;
-    }
-
     setLoading(true);
     setMessage({ type: "", content: "" });
 
     try {
-      // FIX 1: Get the session asynchronously first. This is the modern, correct way.
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      
-      if (sessionError) throw sessionError;
-      if (!session) throw new Error("You must be logged in to create a quiz.");
+      const {
+        data: { session },
+        error: sessionError,
+      } = await supabase.auth.getSession();
+      if (sessionError || !session) throw new Error("You must be logged in.");
 
-      const { user } = session;
-      const accessToken = session.access_token;
+      const topicsToGenerate = Object.entries(topicQuestions)
+        .filter(([_, num]) => num > 0)
+        .map(([topic_id, numQuestions]) => ({
+          topic_id,
+          numQuestions,
+          difficulty: "medium", // You can add a difficulty dropdown per topic too!
+        }));
+
+      if (topicsToGenerate.length === 0) {
+        throw new Error("Please select at least one question for a topic.");
+      }
 
       const response = await fetch(createQuizUrl, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          // FIX 2: Pass the correctly awaited access token
-          "Authorization": `Bearer ${accessToken}`
+          Authorization: `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
-          subject_id: subjectId,
-          difficulty,
-          numQuestions: Number(numQuestions),
-          created_by: user?.id, // user is now reliably available from the session
+          subject_id: selectedSubject,
+          title: quizTitle,
+          created_by: session.user.id,
+          topics: topicsToGenerate,
         }),
       });
 
       const result = await response.json();
       if (!response.ok || result.error) {
-        throw new Error(result.error || `Request failed with status ${response.status}`);
+        throw new Error(
+          result.error || `Request failed with status ${response.status}`
+        );
       }
 
       setMessage({ type: "success", content: "Quiz created successfully!" });
-      resetForm();
-
-      if (refreshQuizzes) {
-        refreshQuizzes();
-      }
-
+      // Reset form
+      setSelectedSubject("");
+      setQuizTitle("");
+      setTopics([]);
+      setTopicQuestions({});
+      if (refreshQuizzes) refreshQuizzes();
     } catch (err) {
       setMessage({ type: "error", content: `Error: ${err.message}` });
-      console.error("An error occurred during quiz creation:", err);
     } finally {
       setLoading(false);
     }
@@ -82,51 +146,92 @@ const TeacherQuizCreation = ({ refreshQuizzes }) => {
     <form className="form-layout" onSubmit={handleSubmit}>
       <h3 className="form-title">Create a New Quiz</h3>
       <div className="form-group">
-        <label htmlFor="quizSubjectId">Subject ID</label>
+        <label htmlFor="quizTitle">Quiz Title</label>
         <input
-          id="quizSubjectId"
+          id="quizTitle"
           type="text"
-          placeholder="e.g., MTH2001"
-          value={subjectId}
-          onChange={(e) => setSubjectId(e.target.value)}
+          placeholder="e.g., Midterm 1 Review"
+          value={quizTitle}
+          onChange={(e) => setQuizTitle(e.target.value)}
           required
           disabled={loading}
         />
       </div>
       <div className="form-group">
-        <label htmlFor="difficulty">Difficulty</label>
+        <label htmlFor="quizSubject">Subject</label>
         <select
-          id="difficulty"
-          value={difficulty}
-          onChange={(e) => setDifficulty(e.target.value)}
+          id="quizSubject"
+          value={selectedSubject}
+          onChange={(e) => setSelectedSubject(e.target.value)}
+          required
           disabled={loading}
         >
-          <option value="easy">Easy</option>
-          <option value="medium">Medium</option>
-          <option value="hard">Hard</option>
+          <option value="">Select a Subject</option>
+          {subjects.map((s) => (
+            <option key={s.id} value={s.id}>
+              {s.name}
+            </option>
+          ))}
         </select>
       </div>
-      <div className="form-group">
-        <label htmlFor="numQuestions">Number of Questions</label>
-        <input
-          id="numQuestions"
-          type="number"
-          value={numQuestions}
-          onChange={(e) => setNumQuestions(Number(e.target.value))}
-          min={1}
-          max={50}
-          required
-          disabled={loading}
-        />
-      </div>
-      <button type="submit" className="btn" disabled={loading || !subjectId}>
-        {loading ? "Creating..." : "Create Quiz"}
+
+      {selectedSubject && (
+        <>
+          <h4
+            className="section-title"
+            style={{ fontSize: "1.1rem", marginBottom: "1rem" }}
+          >
+            Topics
+          </h4>
+          <div className="form-group">
+            <label>Add New Topic</label>
+            <div style={{ display: "flex", gap: "10px" }}>
+              <input
+                type="text"
+                placeholder="New topic name"
+                value={newTopicName}
+                onChange={(e) => setNewTopicName(e.target.value)}
+              />
+              <button type="button" className="btn" onClick={handleAddNewTopic}>
+                Add
+              </button>
+            </div>
+          </div>
+
+          <label>Number of Questions per Topic</label>
+          {topics.length > 0 ? (
+            topics.map((topic) => (
+              <div key={topic.id} className="form-group-inline">
+                <label htmlFor={`topic-${topic.id}`}>{topic.name}</label>
+                <input
+                  id={`topic-${topic.id}`}
+                  type="number"
+                  value={topicQuestions[topic.id] || 0}
+                  onChange={(e) =>
+                    handleTopicQuestionChange(topic.id, e.target.value)
+                  }
+                  min={0}
+                  max={20}
+                  disabled={loading}
+                />
+              </div>
+            ))
+          ) : (
+            <p>No topics found for this subject. Add one!</p>
+          )}
+        </>
+      )}
+
+      <button
+        type="submit"
+        className="btn"
+        disabled={loading || !selectedSubject || !quizTitle}
+      >
+        {loading ? "Generating..." : "Generate Quiz"}
       </button>
 
       {message.content && (
-        <p className={`form-message ${message.type}`}>
-          {message.content}
-        </p>
+        <p className={`form-message ${message.type}`}>{message.content}</p>
       )}
     </form>
   );
