@@ -7,11 +7,13 @@ const ResourceUpload = () => {
   const [title, setTitle] = useState("");
   const [uploading, setUploading] = useState(false);
   const [message, setMessage] = useState({ type: "", content: "" });
+  const [uploadResults, setUploadResults] = useState(null);
 
   const resetForm = () => {
     setFile(null);
     setTitle("");
     setMessage({ type: "", content: "" });
+    setUploadResults(null);
     // Reset the file input
     const fileInput = document.getElementById("resourceFile");
     if (fileInput) fileInput.value = "";
@@ -26,6 +28,7 @@ const ResourceUpload = () => {
 
     setUploading(true);
     setMessage({ type: "", content: "" });
+    setUploadResults(null);
 
     try {
       // Get current user
@@ -43,15 +46,23 @@ const ResourceUpload = () => {
       if (uploadError) throw uploadError;
 
       // Save metadata to database
-      const { error: dbError } = await supabase.from("resources_meta").insert([
+      const { error: dbError } = await supabase.from("resources").insert([
         {
           title,
-          file_path: data.path,
-          uploaded_by: user?.id,
+          storage_path: data.path, // Use storage_path instead of file_path
+          created_by: user?.id,
         },
       ]);
 
       if (dbError) throw dbError;
+
+      // Set success results
+      setUploadResults({
+        success: true,
+        fileName: file.name,
+        fileSize: (file.size / 1024 / 1024).toFixed(2),
+        title: title
+      });
 
       setMessage({ type: "success", content: "Resource uploaded successfully!" });
       resetForm();
@@ -104,6 +115,16 @@ const ResourceUpload = () => {
         <p className={`form-message ${message.type}`}>
           {message.content}
         </p>
+      )}
+
+      {uploadResults && uploadResults.success && (
+        <div className="upload-results">
+          <h4>Upload Results:</h4>
+          <p>File: <strong>{uploadResults.fileName}</strong></p>
+          <p>Title: <strong>{uploadResults.title}</strong></p>
+          <p>Size: <strong>{uploadResults.fileSize} MB</strong></p>
+          <p>Status: <strong>Successfully Uploaded</strong></p>
+        </div>
       )}
     </form>
   );

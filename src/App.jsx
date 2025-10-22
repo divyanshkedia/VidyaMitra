@@ -7,6 +7,10 @@ import StudentDashboard from './pages/Student/StudentDashboard';
 import PrivateRoute from './components/PrivateRoute';
 import RoleRoute from './components/RoleRoute';
 
+// --- NEW IMPORTS ---
+import TakeQuiz from './pages/Student/TakeQuiz.jsx';
+import QuizResult from './pages/Student/QuizResult.jsx';
+
 function App() {
   return (
     <BrowserRouter>
@@ -49,6 +53,28 @@ function App() {
             <PrivateRoute>
               <RoleRoute role="student">
                 <StudentDashboard />
+              </RoleRoute>
+            </PrivateRoute>
+          }
+        />
+
+        {/* --- NEW QUIZ ROUTES --- */}
+        <Route
+          path="/quiz/take/:quizId"
+          element={
+            <PrivateRoute>
+              <RoleRoute role="student">
+                <TakeQuiz />
+              </RoleRoute>
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/quiz/result/:resultId"
+          element={
+            <PrivateRoute>
+              <RoleRoute role="student">
+                <QuizResult />
               </RoleRoute>
             </PrivateRoute>
           }
