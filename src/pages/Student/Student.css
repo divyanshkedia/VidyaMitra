@@ -1,7 +1,22 @@
 /* =============================================
    STUDENT DASHBOARD STYLES
    ============================================= */
+#root {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
 
+.student-dashboard {
+  min-height: 100vh;
+  background-color: var(--background-body);
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100% !important;
+  max-width: 120% !important;
+}
 :root {
   --primary-color: #4f46e5;
   --primary-color-dark: #4338ca;
@@ -111,6 +126,8 @@
   border-radius: var(--border-radius);
   box-shadow: var(--shadow-md);
   padding: 2rem;
+  width: 75%;
+  margin: 0 auto;
 }
 
 .section-title {
